@@ -72,6 +72,11 @@ class Controller_Doacao:
             else:
                 return texto
 
+    def _ler_cpf_doador(self, mensagem: str) -> str:
+        # Mantém só os dígitos para comparar no mesmo formato gravado em 'doadores'
+        # (aceita "111.222.333-44", "111 222 333 44" etc.).
+        return "".join(c for c in input(mensagem) if c.isdigit())
+
     def _proximo_id_doacao(self) -> int:
         """
         Gera o próximo identificador sequencial (id_doacao) utilizando aggregate ($max + 1)
@@ -116,7 +121,7 @@ class Controller_Doacao:
                 print("Doadores cadastrados:")
                 self.ctrl_doador.listar_doadores(external=True)
 
-                cpf = input("\nCPF do Doador (11 dígitos): ").strip().replace(".", "").replace("-", "")
+                cpf = self._ler_cpf_doador("\nCPF do Doador (11 dígitos): ")
                 doador = self.ctrl_doador.get_doador_from_cpf(cpf=cpf, external=True)
 
                 if doador is None:
@@ -171,7 +176,7 @@ class Controller_Doacao:
                 else:
                     print("\nDoadores disponíveis:")
                     self.ctrl_doador.listar_doadores(external=True)
-                    cpf = input("\nNovo CPF do Doador (11 dígitos): ").strip().replace(".", "").replace("-", "")
+                    cpf = self._ler_cpf_doador("\nNovo CPF do Doador (11 dígitos): ")
                     doador = self.ctrl_doador.get_doador_from_cpf(cpf=cpf, external=True)
 
                     if doador is None:
