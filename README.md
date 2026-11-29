@@ -5,14 +5,18 @@ Aplicação em **Python 3 + MongoDB** desenvolvida para a disciplina de **Banco 
 ---
 
 ## Integrantes do Grupo
-- Amon
-- Gabriel
-- Maria Vitória
-- Pedro Paulo
-- Ricardo
+
+| Nome | Responsabilidade na C3 (MongoDB) |
+| :--- | :--- |
+| **Amon** | Configuração do repositório, conexões (`mongo_queries.py` / `oracle_queries.py`), script de migração Oracle → MongoDB (`createCollectionsAndData.py`) e integração do `principal.py` |
+| **Gabriel** | Classes de domínio (`Doador`, `Doacao`) e controladora `controller_doador.py` no MongoDB (incluindo verificação de FK e exclusão em cascata na coleção `doacoes`) |
+| **Maria Vitória** | Controladora `controller_doacao.py` no MongoDB (geração sequencial de `id_doacao` via `$max + 1`, validação de doador e CRUD com PyMongo) |
+| **Pedro Paulo** | Relatórios no MongoDB com Aggregation Pipeline (`$group` e `$lookup` em `relatorios.py`), menus (`config.py`) e `splash_screen.py` (`count_documents`) |
+| **Ricardo** | Diagrama relacional (`diagrams/`), documentação de execução no Linux (`README.md`), registro de prompts (`PROMPTS.md`), vídeo demonstrativo e testes na VM |
 
 ## Vídeo Demonstrativo (YouTube)
-- Link do vídeo: _[Inserir link público ou não listado do YouTube aqui antes da entrega]_
+- Link do vídeo (C3 — MongoDB): _[Inserir link público ou não listado do YouTube aqui antes da entrega]_
+- Link de referência do vídeo anterior (C2 — Oracle): https://youtu.be/y5SLDczoaH4
 
 ---
 
@@ -22,6 +26,26 @@ O diagrama lógico/relacional encontra-se no diretório [`diagrams/`](diagrams/)
 - [`DIAGRAMA_RELACIONAL_DOACOES.pdf`](diagrams/DIAGRAMA_RELACIONAL_DOACOES.pdf)
 - [`DIAGRAMA_RELACIONAL_DOACOES.png`](diagrams/DIAGRAMA_RELACIONAL_DOACOES.png)
 - [`DIAGRAMA_RELACIONAL_DOACOES.mmd`](diagrams/DIAGRAMA_RELACIONAL_DOACOES.mmd)
+
+```mermaid
+erDiagram
+    DOADORES {
+        VARCHAR2_11 CPF PK "NOT NULL"
+        VARCHAR2_100 NOME "NOT NULL"
+        VARCHAR2_100 EMAIL "NULL"
+        VARCHAR2_15 TELEFONE "NULL"
+    }
+
+    DOACOES {
+        NUMBER ID_DOACAO PK "NOT NULL (sequence)"
+        VARCHAR2_11 CPF FK "NOT NULL"
+        VARCHAR2_60 CAMPANHA "NOT NULL"
+        NUMBER_10_2 VALOR "NOT NULL, > 0"
+        DATE DATA_DOACAO "NOT NULL"
+    }
+
+    DOADORES ||--o{ DOACOES : "realiza"
+```
 
 As duas tabelas da C2 foram mapeadas para **2 coleções com relacionamento `1:N`** no banco `labdatabase` do MongoDB:
 
@@ -72,6 +96,7 @@ As duas tabelas da C2 foram mapeadas para **2 coleções com relacionamento `1:N
 │   ├── principal.py                     # Ponto de entrada principal (menus interativos)
 │   └── requirements.txt                 # Dependências Python
 ├── LICENSE
+├── PROMPTS.md                           # Registro de prompts utilizados pelo grupo
 └── README.md
 ```
 
