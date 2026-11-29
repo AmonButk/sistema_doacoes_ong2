@@ -39,6 +39,11 @@ Este documento registra as interações com ferramentas de Inteligência Artific
 * **O que foi feito com a resposta:**
   Implementamos o método `_proximo_id_doacao()` em `src/controller/controller_doacao.py` utilizando um pipeline de agregação com `$group` (`"$max": "$id_doacao"`) e `$project` (`"$add": ["$max_id", 1]`), retornando `1` caso a coleção esteja vazia. Também adaptamos `inserir_doacao`, `atualizar_doacao`, `excluir_doacao` e `listar_doacoes` (usando `$lookup` com `doadores`) com validação de CPF e laços de repetição exigidos no edital.
 
+* **Prompt 2 (Padronização das Validações com os Limites da C2 e Normalização de CPF):**
+  > "Revise o arquivo `src/controller/controller_doacao.py` no repositório `sistema_doacoes_ong2` para manter as mesmas restrições de tamanho e valor que tínhamos na tabela `DOACOES` da C2 (`CAMPANHA VARCHAR2(60)` e `VALOR NUMBER(10,2)`), normalizar a leitura do CPF do doador extraindo apenas dígitos e exibir o documento atual antes da atualização."
+* **O que foi feito com a resposta:**
+  Adicionamos as constantes `TAMANHO_MAX_CAMPANHA = 60` e `VALOR_MAXIMO_DOACAO = 99999999.99` em `src/controller/controller_doacao.py`, criamos o método `_ler_cpf_doador()` para aceitar CPFs digitados com pontuação ou espaços, passamos a exibir o registro atual antes de solicitar os novos dados em `atualizar_doacao()` e adicionamos tratamento para valores ausentes na listagem e na reconstrução do objeto `Doacao`.
+
 ---
 
 ## Integrante: Pedro Paulo
