@@ -1,7 +1,26 @@
+###########################################################################
+# Sistema de Doações para ONG — Trabalho C3 (MongoDB)
+# Responsável: Gabriel Ridolfi
+#
+# Controladora da coleção 'doadores'. Na C2 este arquivo usava SQL no Oracle;
+# na C3 todos os comandos foram trocados pelos métodos nativos do PyMongo
+# (insert_one, update_one, delete_one, delete_many, find, find_one e
+# count_documents), sem ODM/ORM, como pede o edital.
+#
+# Os métodos listar_doadores, verifica_existencia_doador e get_doador_from_cpf
+# também são usados pelo Controller_Doacao (parâmetro external=True), por isso
+# seus nomes e parâmetros não podem ser alterados.
+###########################################################################
 import pandas as pd
 from pymongo import ASCENDING
 from model.doadores import Doador
 from conexion.mongo_queries import MongoQueries
+
+# Tamanhos máximos herdados das colunas da C2 (DOADORES no Oracle), mantidos
+# para que os dados migrados e os novos documentos sigam o mesmo padrão.
+TAMANHO_MAX_NOME = 100      # VARCHAR2(100)
+TAMANHO_MAX_EMAIL = 100     # VARCHAR2(100)
+TAMANHO_MAX_TELEFONE = 15   # VARCHAR2(15)
 
 
 class Controller_Doador:
@@ -23,18 +42,34 @@ class Controller_Doador:
             print("Opção inválida. Digite S para Sim ou N para Não.")
 
     def _ler_cpf(self, mensagem: str) -> str:
+        # Mantém só os dígitos: aceita "111.222.333-44", "111 222 333 44" etc.
+        # e grava sempre no mesmo formato (11 dígitos), igual ao CPF da C2.
         while True:
-            cpf = input(mensagem).strip().replace(".", "").replace("-", "")
-            if cpf.isdigit() and len(cpf) == 11:
+            cpf = "".join(c for c in input(mensagem) if c.isdigit())
+            if len(cpf) == 11:
                 return cpf
             print("CPF inválido. Informe exatamente os 11 dígitos numéricos (ex.: 11122233344).")
 
-    def _ler_texto_obrigatorio(self, mensagem: str) -> str:
+    def _ler_texto_obrigatorio(self, mensagem: str, tamanho_max: int = TAMANHO_MAX_NOME) -> str:
+        # Campo obrigatório (equivalente ao NOT NULL da C2) com limite de tamanho.
         while True:
             valor = input(mensagem).strip()
-            if valor:
+            if not valor:
+                print("Este campo é obrigatório e não pode ficar em branco.")
+            elif len(valor) > tamanho_max:
+                print(f"Máximo de {tamanho_max} caracteres.")
+            else:
                 return valor
-            print("Este campo é obrigatório e não pode ficar em branco.")
+
+    def _ler_texto_opcional(self, mensagem: str, tamanho_max: int) -> str:
+        # Campo opcional: Enter em branco grava None (null no MongoDB),
+        # assim o to_string() do Doador exibe "-" no lugar do valor.
+        while True:
+            valor = input(mensagem).strip()
+            if len(valor) > tamanho_max:
+                print(f"Máximo de {tamanho_max} caracteres.")
+            else:
+                return valor or None
 
     def inserir_doador(self) -> Doador:
         """
@@ -52,8 +87,8 @@ class Controller_Doador:
                     print(f"Atenção: O CPF {cpf} já está cadastrado na coleção 'doadores'.")
                 else:
                     nome = self._ler_texto_obrigatorio("Nome completo: ")
-                    email = input("E-mail (opcional): ").strip() or None
-                    telefone = input("Telefone (opcional): ").strip() or None
+                    email = self._ler_texto_opcional("E-mail (opcional): ", TAMANHO_MAX_EMAIL)
+                    telefone = self._ler_texto_opcional("Telefone (opcional): ", TAMANHO_MAX_TELEFONE)
 
                     # Comando nativo MongoDB para inserção do documento
                     self.mongo.db["doadores"].insert_one(
@@ -95,9 +130,13 @@ class Controller_Doador:
                 if not self.verifica_existencia_doador(cpf):
                     print(f"Atenção: O CPF {cpf} não existe na coleção 'doadores'.")
                 else:
+                    # Mostra o documento atual antes de pedir os novos valores
+                    print(f"\nRegistro atual -> {self.get_doador_from_cpf(cpf).to_string()}")
+
+                    # Pede todos os atributos, exceto a chave (CPF) — item 7.d do edital
                     nome = self._ler_texto_obrigatorio("Novo Nome completo: ")
-                    email = input("Novo E-mail (opcional): ").strip() or None
-                    telefone = input("Novo Telefone (opcional): ").strip() or None
+                    email = self._ler_texto_opcional("Novo E-mail (opcional): ", TAMANHO_MAX_EMAIL)
+                    telefone = self._ler_texto_opcional("Novo Telefone (opcional): ", TAMANHO_MAX_TELEFONE)
 
                     # Comando nativo MongoDB para atualização do documento
                     self.mongo.db["doadores"].update_one(
@@ -198,7 +237,8 @@ class Controller_Doador:
                 print("Nenhum doador cadastrado.")
             else:
                 colunas = [c for c in ["cpf", "nome", "email", "telefone"] if c in df_doadores.columns]
-                print(df_doadores[colunas].to_string(index=False))
+                # Campos opcionais vazios aparecem como "-" (e não NaN/None), igual ao to_string()
+                print(df_doadores[colunas].fillna("-").to_string(index=False))
         finally:
             if external:
                 self.mongo.close()
