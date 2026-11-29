@@ -1,3 +1,9 @@
+###########################################################################
+# Sistema de Doações para ONG — Trabalho C3 (MongoDB)
+# Responsável: Gabriel Ridolfi
+# Classe de domínio da coleção 'doacoes'. A estrutura OO da C2 foi mantida:
+# a Doacao guarda o OBJETO Doador (relacionamento 1:N), não só o CPF.
+###########################################################################
 from datetime import date
 from typing import Union
 from model.doadores import Doador
@@ -54,6 +60,13 @@ class Doacao:
     def get_data_doacao(self) -> Union[date, str]:
         return self.data_doacao
 
+    def _formata_valor(self) -> str:
+        # Exibe o valor no padrão brasileiro, igual à C2: 1234.5 -> "1.234,50"
+        if self.get_valor() is None:
+            return "0,00"
+        texto = f"{float(self.get_valor()):,.2f}"  # "1,234.50"
+        return texto.replace(",", "X").replace(".", ",").replace("X", ".")
+
     def to_string(self) -> str:
         nome_doador = (
             self.get_doador().get_nome()
@@ -68,11 +81,7 @@ class Doacao:
         data_fmt = self.get_data_doacao()
         if isinstance(data_fmt, date):
             data_fmt = data_fmt.strftime("%d/%m/%Y")
-        valor_fmt = (
-            f"{float(self.get_valor()):.2f}"
-            if self.get_valor() is not None
-            else "0.00"
-        )
+        valor_fmt = self._formata_valor()
         return (
             f"Doação: {self.get_id_doacao()} | "
             f"Doador: {nome_doador} (CPF: {cpf_doador}) | "
