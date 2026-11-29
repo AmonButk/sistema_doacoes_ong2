@@ -1,6 +1,6 @@
 # Registro de Uso de Inteligência Artificial — Trabalho C3 (PROMPTS.md)
 
-Este documento registra as interações com ferramentas de Inteligência Artificial realizadas pelos integrantes do grupo durante a migração do projeto **Sistema de Doações para ONG** do banco relacional Oracle (C2) para o banco não relacional **MongoDB** (C3), em conformidade com o edital da disciplina de Banco de Dados.
+Este documento registra as interações com ferramentas de Inteligência Artificial realizadas pelos integrantes do grupo durante a migração do projeto **Sistema de Doações para ONG** do banco relacional Oracle (C2) para o banco não relacional **MongoDB* (C3), em conformidade com o edital da disciplina de Banco de Dados.
 
 ---
 
