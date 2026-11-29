@@ -1,4 +1,4 @@
-# Sistema de Doações para ONG — CRUD em Python com MongoDB (Trabalho C3)
+#  de Doações para ONG — CRUD em Python com MongoDB (Trabalho C3)
 
 Aplicação em **Python 3 + MongoDB** desenvolvida para a disciplina de **Banco de Dados** (Prof. M.Sc. Howard Roatti — Semestre 2026/2), dando continuidade ao projeto **Sistema de Doações para ONG** construído na C2 (Oracle) e migrando a persistência e os relatórios para o banco de dados não relacional **MongoDB** (utilizando `pymongo` puro, sem ODM/ORM), com base no repositório de exemplo [`howardroatti/example_crud_mongo`](https://github.com/howardroatti/example_crud_mongo).
 
