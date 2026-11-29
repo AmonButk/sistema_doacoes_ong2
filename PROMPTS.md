@@ -55,7 +55,7 @@ Este documento registra as interações com ferramentas de Inteligência Artific
 
 ## Integrante: Ricardo
 
-* **Prompt 1 (Documentação de Execução no Linux e Checklist do Edital C3):**
+* **Prompt 1 (Documentação de Execução e Checklist do Edital C3):**
   > "Analise o edital do Trabalho C3 (MongoDB) do Prof. Howard Roatti e estruture o `README.md` explicando passo a passo como executar o projeto no ambiente Linux da disciplina (incluindo verificação do serviço `mongod`, configuração de credenciais em `authentication.mongo` e `authentication.oracle`, execução do script de migração `createCollectionsAndData.py` e inicialização do `principal.py`), além de um roteiro para o vídeo demonstrativo."
 * **O que foi feito com a resposta:**
   Estruturamos o `README.md` completo com instruções para Linux, mantivemos os diagramas relacionais exportados em PDF, PNG e Mermaid na pasta `diagrams/`, organizamos o registro de prompts em `PROMPTS.md` e realizamos os testes de ponta a ponta na VM para gravação do vídeo demonstrativo.
