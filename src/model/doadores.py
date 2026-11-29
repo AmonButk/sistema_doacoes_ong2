@@ -1,3 +1,9 @@
+###########################################################################
+# Sistema de Doações para ONG — Trabalho C3 (MongoDB)
+# Responsável: Gabriel Ridolfi
+# Classe de domínio da coleção 'doadores' (mesma estrutura da C2:
+# atributos cpf, nome, email e telefone com getters, setters e to_string()).
+###########################################################################
 class Doador:
     """
     Classe de domínio que representa a entidade DOADORES (coleção 'doadores').
