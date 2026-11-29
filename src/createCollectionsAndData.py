@@ -3,7 +3,6 @@ import logging
 import sys
 import pandas as pd
 from conexion.mongo_queries import MongoQueries
-from conexion.oracle_queries import OracleQueries
 
 LIST_OF_COLLECTIONS = ["doadores", "doacoes"]
 
@@ -86,6 +85,8 @@ def extract_and_insert():
       IV.  Utiliza as coleções com o mesmo nome das tabelas da C2
       V.   Cria os documentos nas referidas coleções a partir dos registros pré-cadastrados
     """
+    from conexion.oracle_queries import OracleQueries
+
     oracle = OracleQueries()
     oracle.connect()
     try:
