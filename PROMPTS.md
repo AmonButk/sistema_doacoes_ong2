@@ -25,6 +25,11 @@ Este documento registra as interações com ferramentas de Inteligência Artific
 * **O que foi feito com a resposta:**
   Mantivemos as classes `Doador` e `Doacao` com seus getters, setters e `to_string()`, e reescrevemos `controller_doador.py` utilizando PyMongo. Na exclusão (`excluir_doador`), implementamos a verificação com `self.mongo.db["doacoes"].count_documents({"cpf": cpf})`: quando há doações filhas, o sistema informa a quantidade e pergunta se o usuário deseja excluir também as doações vinculadas (`delete_many` na coleção `doacoes` seguido de `delete_one` em `doadores`) ou cancelar.
 
+* **Prompt 2 (Revisão, Validação dos Campos e Formatação nas Classes Model e Controller):**
+  > "Agora temos o trabalho da C3 pra fazer, quero que você olhe o repositório `sistema_doacoes_ong2` e revise/complete a minha parte (`model/doadores.py`, `model/doacoes.py` e `controller/controller_doador.py`), garantindo que as validações e a formatação sigam o mesmo padrão da C2 e testando o fluxo completo."
+* **O que foi feito com a resposta:**
+  Revisamos e aprimoramos `src/model/doadores.py`, `src/model/doacoes.py` (adicionando `_formata_valor()` para exibir valores monetários no padrão brasileiro `R$ 1.234,50`) e `src/controller/controller_doador.py` (normalização de CPF extraindo apenas os 11 dígitos numéricos, validação de tamanho máximo herdado das colunas da C2, exibição do registro atual antes da atualização e substituição de `NaN`/`None` por `"-"` na listagem do DataFrame), validando todas as operações com testes automatizados em memória (`mongomock`).
+
 ---
 
 ## Integrante: Maria Vitória
