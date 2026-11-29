@@ -5,6 +5,11 @@ from model.doacoes import Doacao
 from controller.controller_doador import Controller_Doador
 from conexion.mongo_queries import MongoQueries
 
+# Limites herdados das colunas da C2 (DOACOES no Oracle), mantidos para que os
+# documentos novos sigam o mesmo padrão dos dados migrados.
+TAMANHO_MAX_CAMPANHA = 60          # VARCHAR2(60)
+VALOR_MAXIMO_DOACAO = 99999999.99  # NUMBER(10,2)
+
 
 class Controller_Doacao:
     """
@@ -38,10 +43,13 @@ class Controller_Doacao:
         while True:
             valor_str = input(mensagem).strip().replace(",", ".")
             try:
-                valor = float(valor_str)
-                if valor > 0:
-                    return round(valor, 2)
-                print("O valor da doação deve ser maior que zero.")
+                valor = round(float(valor_str), 2)
+                if valor <= 0:
+                    print("O valor da doação deve ser maior que zero.")
+                elif valor > VALOR_MAXIMO_DOACAO:
+                    print("Valor muito alto. O máximo é 99.999.999,99.")
+                else:
+                    return valor
             except ValueError:
                 print("Valor inválido. Informe um número positivo (ex.: 150.00 ou 150,50).")
 
@@ -54,12 +62,15 @@ class Controller_Doacao:
             except ValueError:
                 print("Data inválida. Utilize o formato DD/MM/AAAA (ex.: 25/10/2026).")
 
-    def _ler_texto_obrigatorio(self, mensagem: str) -> str:
+    def _ler_texto_obrigatorio(self, mensagem: str, tamanho_max: int = TAMANHO_MAX_CAMPANHA) -> str:
         while True:
             texto = input(mensagem).strip()
-            if texto:
+            if not texto:
+                print("Este campo é obrigatório e não pode ficar em branco.")
+            elif len(texto) > tamanho_max:
+                print(f"Máximo de {tamanho_max} caracteres.")
+            else:
                 return texto
-            print("Este campo é obrigatório e não pode ficar em branco.")
 
     def _proximo_id_doacao(self) -> int:
         """
