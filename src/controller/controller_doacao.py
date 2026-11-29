@@ -1,7 +1,17 @@
+###########################################################################
+# Sistema de Doações para ONG — Trabalho C3 (MongoDB)
+# Responsável: Maria Vitória
+#
+# Controladora da coleção 'doacoes'. Substitui os comandos SQL e a sequence
+# DOACOES_ID_DOACAO_SEQ da C2 pelos métodos nativos do PyMongo (insert_one,
+# update_one, delete_one, find_one, count_documents e aggregate), mantendo
+# a validação de chave estrangeira via Controller_Doador.
+###########################################################################
 from datetime import datetime
 import pandas as pd
 from pymongo import ASCENDING
 from model.doacoes import Doacao
+from model.doadores import Doador
 from controller.controller_doador import Controller_Doador
 from conexion.mongo_queries import MongoQueries
 
@@ -174,6 +184,7 @@ class Controller_Doacao:
                 if not self.verifica_existencia_doacao(id_doacao):
                     print(f"Atenção: A doação de ID {id_doacao} não existe na coleção 'doacoes'.")
                 else:
+                    print(f"\nRegistro atual -> {self.get_doacao_from_id(id_doacao).to_string()}")
                     print("\nDoadores disponíveis:")
                     self.ctrl_doador.listar_doadores(external=True)
                     cpf = self._ler_cpf_doador("\nNovo CPF do Doador (11 dígitos): ")
@@ -286,7 +297,7 @@ class Controller_Doacao:
                 print("Nenhuma doação cadastrada.")
             else:
                 colunas = ["id_doacao", "data_doacao", "nome_doador", "cpf", "campanha", "valor"]
-                print(df_doacoes[colunas].to_string(index=False))
+                print(df_doacoes[colunas].fillna("-").to_string(index=False))
         finally:
             if external:
                 self.mongo.close()
@@ -326,6 +337,8 @@ class Controller_Doacao:
                 return None
 
             doador = self.ctrl_doador.get_doador_from_cpf(cpf=doc["cpf"], external=True)
+            if doador is None:
+                doador = Doador(cpf=str(doc["cpf"]), nome="(doador não encontrado)")
             return Doacao(
                 id_doacao=int(doc["id_doacao"]),
                 doador=doador,
