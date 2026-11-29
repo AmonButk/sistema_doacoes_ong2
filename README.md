@@ -15,7 +15,7 @@ Aplicação em **Python 3 + MongoDB** desenvolvida para a disciplina de **Banco 
 | **Ricardo** | Diagrama relacional (`diagrams/`), documentação de execução no Linux (`README.md`), registro de prompts (`PROMPTS.md`), vídeo demonstrativo e testes na VM |
 
 ## Vídeo Demonstrativo (YouTube)
-- Link do vídeo (C3 — MongoDB): _[Inserir link público ou não listado do YouTube aqui antes da entrega]_
+- 🔗 **Link do vídeo (C3 — MongoDB):** https://youtu.be/563O73umkN0
 - Link de referência do vídeo anterior (C2 — Oracle): https://youtu.be/y5SLDczoaH4
 
 ---
