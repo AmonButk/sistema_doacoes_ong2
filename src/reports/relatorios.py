@@ -1,3 +1,10 @@
+###########################################################################
+# Sistema de Doações para ONG — Trabalho C3 (MongoDB)
+# Responsável: Pedro Paulo
+#
+# Módulo de relatórios utilizando consultas nativas e Aggregation Pipeline
+# ($group, $lookup, $unwind, $project e $sort) no MongoDB via PyMongo.
+###########################################################################
 import pandas as pd
 from pymongo import ASCENDING, DESCENDING
 from conexion.mongo_queries import MongoQueries
@@ -40,7 +47,7 @@ class Relatorio:
                     }
                 },
                 {
-                    "$sort": {"total_arrecadado": DESCENDING}
+                    "$sort": {"total_arrecadado": DESCENDING, "campanha": ASCENDING}
                 },
             ]
             resultado = list(mongo.db["doacoes"].aggregate(pipeline))
@@ -52,8 +59,8 @@ class Relatorio:
         if df.empty:
             print("Nenhuma doação encontrada na coleção 'doacoes'.")
         else:
-            df["total_arrecadado"] = df["total_arrecadado"].astype(float).round(2)
-            df["media"] = df["media"].astype(float).round(2)
+            df["total_arrecadado"] = df["total_arrecadado"].fillna(0.0).astype(float).round(2)
+            df["media"] = df["media"].fillna(0.0).astype(float).round(2)
             print(df[["campanha", "qtd_doacoes", "total_arrecadado", "media"]].to_string(index=False))
 
         input("\nPressione Enter para sair do relatório...")
@@ -79,6 +86,7 @@ class Relatorio:
                 {
                     "$unwind": {
                         "path": "$doador",
+                        "preserveNullAndEmptyArrays": True,
                     }
                 },
                 {
@@ -105,12 +113,12 @@ class Relatorio:
         if df.empty:
             print("Nenhuma doação encontrada.")
         else:
-            df["valor"] = df["valor"].astype(float).round(2)
-            print(
-                df[["id_doacao", "data_doacao", "nome_doador", "cpf", "campanha", "valor"]].to_string(
-                    index=False
-                )
-            )
+            colunas = ["id_doacao", "data_doacao", "nome_doador", "cpf", "campanha", "valor"]
+            for col in colunas:
+                if col not in df.columns:
+                    df[col] = None
+            df["valor"] = df["valor"].fillna(0.0).astype(float).round(2)
+            print(df[colunas].fillna("-").to_string(index=False))
 
         input("\nPressione Enter para sair do relatório...")
 
@@ -135,6 +143,6 @@ class Relatorio:
             print("Nenhum doador encontrado na coleção 'doadores'.")
         else:
             colunas = [c for c in ["cpf", "nome", "email", "telefone"] if c in df.columns]
-            print(df[colunas].to_string(index=False))
+            print(df[colunas].fillna("-").to_string(index=False))
 
         input("\nPressione Enter para sair do relatório...")

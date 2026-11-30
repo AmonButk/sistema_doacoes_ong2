@@ -1,3 +1,10 @@
+###########################################################################
+# Sistema de Doações para ONG — Trabalho C3 (MongoDB)
+# Responsável: Pedro Paulo
+#
+# Menus interativos da aplicação, contagem de documentos nas coleções do
+# MongoDB (count_documents) e limpeza de console multiplataforma.
+###########################################################################
 MENU_PRINCIPAL = """Menu Principal
 1 - Relatórios
 2 - Inserir Documentos

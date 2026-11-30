@@ -1,3 +1,10 @@
+###########################################################################
+# Sistema de Doações para ONG — Trabalho C3 (MongoDB)
+# Responsável: Pedro Paulo
+#
+# Tela de abertura (Splash Screen) exibindo os dados da disciplina, do
+# grupo e a contagem em tempo real de documentos no MongoDB.
+###########################################################################
 from utils import config
 
 
